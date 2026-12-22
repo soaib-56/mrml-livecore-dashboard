@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="color-scheme" content="light dark" />
+    <!-- Empty inline icon: stops the browser fetching /favicon.ico, which
+         lives outside the space's routes and fails auth. -->
+    <link rel="icon" href="data:," />
+    <title>MRML LiveCore Dashboard</title>
+    
+  <link rel="stylesheet" crossorigin href="./assets/index-d1kp7dxz.css"><script>
+/* GitHub Pages snapshot loader: the live dashboard reads its data from a
+   server action; this static copy serves the same response shape from
+   data.json (a snapshot of the real sheet data, refreshed on each push).
+   The page itself shows the snapshot's updated time. */
+(function () {
+  var orig = window.fetch.bind(window);
+  var snap = null;
+  window.fetch = function (url, opts) {
+    var u = String((url && url.url) || url);
+    if (/\/actions(\?|$)/.test(u)) {
+      var body = {};
+      try { body = JSON.parse((opts && opts.body) || "{}"); } catch (e) {}
+      if (!snap) snap = orig("./data.json").then(function (r) { return r.json(); });
+      return snap.then(function (d) {
+        var data = body.action === "getDashboard" ? d : { status: d.status };
+        return new Response(JSON.stringify({ data: data }), {
+          status: 200, headers: { "content-type": "application/json" }
+        });
+      });
+    }
+    return orig(url, opts);
+  };
+})();
+</script>
+<script type="module" crossorigin src="./assets/index-jg7z1xq8.js"></script></head>
+  <body>
+    <div
+      data-generated-space-root=""
+    ></div>
+  </body>
+</html>
